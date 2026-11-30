@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Salones</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/historial" aria-label="Historial">
+        <ion-icon slot="icon-only" name="calendar-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-label>
+        Hola, {{ sesion.usuario()?.nombre }}
+        <ion-badge [color]="sesion.esProfesor() ? 'tertiary' : 'success'">
+          {{ sesion.usuario()?.rol }}
+        </ion-badge>
+      </ion-label>
+    </ion-list-header>
+
+    @if (cargando()) {
+      @for (i of [1, 2, 3]; track i) {
+        <ion-item>
+          <ion-label>
+            <h2><ion-skeleton-text animated style="width: 60%"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text animated style="width: 30%"></ion-skeleton-text></p>
+          </ion-label>
+        </ion-item>
+      }
+    } @else if (error()) {
+      <div class="ion-padding">
+        <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+        <ion-button expand="block" fill="outline" (click)="cargar()">Reintentar</ion-button>
+      </div>
+    } @else {
+      @if (usandoCache()) {
+        <ion-item lines="none">
+          <ion-label color="medium"><p>📦 Sin conexión: mostrando la última lista guardada.</p></ion-label>
+        </ion-item>
+      }
+      @for (salon of salones(); track salon.id) {
+        <ion-item button detail [routerLink]="['/asistencia', salon.id]">
+          <ion-icon name="school-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h2>{{ salon.nombre }}</h2>
+            <p>Radio permitido: {{ salon.radio_metros }} m</p>
+          </ion-label>
+        </ion-item>
+      } @empty {
+        <div class="ion-padding ion-text-center">
+          <p>No hay salones registrados.</p>
+          @if (sesion.esProfesor()) {
+            <p>Toca el botón <strong>+</strong> para crear uno con tu ubicación actual.</p>
+          }
+        </div>
+      }
+    }
+  </ion-list>
+
+  @if (sesion.esProfesor()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button routerLink="/nuevo-salon" aria-label="Nuevo salón">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>

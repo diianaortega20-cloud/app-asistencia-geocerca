@@ -1,0 +1,92 @@
+.estado {
+  border-left: 6px solid var(--ion-color-medium);
+  transition: border-color 0.3s;
+
+  &.dentro {
+    border-left-color: var(--ion-color-success);
+    .estado-fila ion-icon { color: var(--ion-color-success); }
+  }
+
+  &.fuera {
+    border-left-color: var(--ion-color-danger);
+    .estado-fila ion-icon { color: var(--ion-color-danger); }
+  }
+}
+
+.estado-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  ion-icon {
+    font-size: 3rem;
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin: 0 0 4px;
+  }
+
+  p {
+    margin: 2px 0;
+  }
+}
+
+.mapa {
+  max-width: 260px;
+  margin: 8px auto 12px;
+  text-align: center;
+
+  svg {
+    width: 100%;
+    background: var(--ion-color-light);
+    border-radius: 50%;
+  }
+
+  .area {
+    fill: rgba(var(--ion-color-success-rgb), 0.18);
+    stroke: var(--ion-color-success);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+
+  .centro {
+    fill: var(--ion-color-success-shade);
+  }
+
+  .precision {
+    fill: rgba(var(--ion-color-primary-rgb), 0.15);
+  }
+
+  .yo {
+    fill: var(--ion-color-primary);
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  text {
+    font-size: 10px;
+    fill: var(--ion-color-medium);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+}
+
+.aviso-precision {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aviso-cache {
+  font-size: 0.85rem;
+  margin-top: 0;
+}

@@ -1,0 +1,41 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Crear cuenta de alumno</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form (ngSubmit)="registrar()">
+    <ion-list lines="full">
+      <ion-item>
+        <ion-input label="Matrícula" labelPlacement="floating" name="matricula"
+                   autocapitalize="characters" [(ngModel)]="matricula"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Nombre completo" labelPlacement="floating" name="nombre"
+                   [(ngModel)]="nombre"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Contraseña (mín. 6)" labelPlacement="floating" type="password"
+                   name="password" [(ngModel)]="password">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+      </ion-item>
+    </ion-list>
+
+    @if (error()) {
+      <ion-text color="danger"><p>{{ error() }}</p></ion-text>
+    }
+
+    <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="cargando()">
+      @if (cargando()) {
+        <ion-spinner name="dots"></ion-spinner>
+      } @else {
+        Registrarme
+      }
+    </ion-button>
+  </form>
+</ion-content>

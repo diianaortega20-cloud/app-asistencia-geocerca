@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/salones"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ sesion.esProfesor() ? 'Asistencias de alumnos' : 'Mis asistencias' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Regla R2: asistencias guardadas sin conexión que aún no se envían -->
+  @if (pendientes.pendientes().length) {
+    <ion-list>
+      <ion-list-header><ion-label>Pendientes de envío ({{ pendientes.pendientes().length }})</ion-label></ion-list-header>
+      @for (p of pendientes.pendientes(); track p.idLocal) {
+        <ion-item>
+          <ion-icon name="time-outline" slot="start" color="warning"></ion-icon>
+          <ion-label>
+            <h2>{{ p.salon_nombre }}</h2>
+            <p>Guardada {{ p.capturada_en | date: 'dd/MM/yyyy HH:mm' }} · se enviará al reconectar</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  @if (cargando()) {
+    <div class="ion-text-center ion-padding"><ion-spinner></ion-spinner></div>
+  } @else if (error()) {
+    <ion-text color="danger"><p class="ion-padding">{{ error() }}</p></ion-text>
+  } @else {
+    <ion-list>
+      @for (a of asistencias(); track a.id) {
+        <ion-item>
+          <ion-icon name="checkmark-done-outline" slot="start" color="success"></ion-icon>
+          <ion-label>
+            <h2>{{ a.salon }}</h2>
+            @if (sesion.esProfesor()) {
+              <p>{{ a.alumno }} ({{ a.matricula }})</p>
+            }
+            <p>{{ aFecha(a.registrado_en) | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </ion-label>
+          <ion-note slot="end">a {{ a.distancia_metros.toFixed(0) }} m</ion-note>
+        </ion-item>
+      } @empty {
+        <p class="ion-padding ion-text-center">Todavía no hay asistencias registradas.</p>
+      }
+    </ion-list>
+  }
+</ion-content>

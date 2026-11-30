@@ -1,0 +1,6 @@
+# Apache (XAMPP) a veces no pasa el encabezado Authorization a PHP.
+# Esta línea lo reenvía para que funcione el token "Bearer".
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# No mostrar el contenido de la carpeta includes desde el navegador
+RedirectMatch 403 ^.*/includes/.*$

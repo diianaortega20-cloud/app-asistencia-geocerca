@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/salones"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo salón</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p>
+    Párate dentro del salón y toca <strong>“Usar mi ubicación actual”</strong>.
+    Ese punto será el centro del área donde los alumnos podrán registrar asistencia.
+  </p>
+
+  <ion-button expand="block" (click)="usarMiUbicacion()" [disabled]="buscando()">
+    @if (buscando()) {
+      <ion-spinner name="crescent" slot="start"></ion-spinner>
+      Obteniendo ubicación…
+    } @else {
+      <ion-icon name="locate-outline" slot="start"></ion-icon>
+      Usar mi ubicación actual
+    }
+  </ion-button>
+
+  @if (errorUbicacion(); as err) {
+    <app-aviso-ubicacion [error]="err" (reintentar)="usarMiUbicacion()"></app-aviso-ubicacion>
+  }
+
+  @if (coords()) {
+    <app-tarjeta-coordenadas titulo="Centro del salón" [coords]="coords()"></app-tarjeta-coordenadas>
+  }
+
+  <ion-list lines="full">
+    <ion-item>
+      <ion-input label="Nombre del salón" labelPlacement="floating" placeholder="Ej. Laboratorio 3"
+                 [(ngModel)]="nombre"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>Radio permitido</ion-label>
+      <ion-note slot="end">{{ radio() }} m</ion-note>
+    </ion-item>
+    <ion-item lines="none">
+      <ion-range [min]="20" [max]="500" [step]="10" [pin]="true" [ticks]="false" [(ngModel)]="radio">
+        <span slot="start">20 m</span>
+        <span slot="end">500 m</span>
+      </ion-range>
+    </ion-item>
+  </ion-list>
+
+  @if (errorApi()) {
+    <ion-text color="danger"><p>{{ errorApi() }}</p></ion-text>
+  }
+
+  <ion-button expand="block" color="success" class="ion-margin-top" (click)="guardar()" [disabled]="!puedeGuardar()">
+    @if (guardando()) {
+      <ion-spinner name="dots"></ion-spinner>
+    } @else {
+      <ion-icon name="save-outline" slot="start"></ion-icon>
+      Guardar salón
+    }
+  </ion-button>
+</ion-content>

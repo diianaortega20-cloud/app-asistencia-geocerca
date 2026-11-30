@@ -1,0 +1,98 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/salones"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ salon()?.nombre ?? 'Registrar asistencia' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Sensor de RED: estado de la conexión en tiempo real -->
+  <app-aviso-red></app-aviso-red>
+
+  @if (!salon()) {
+    @if (errorApi()) {
+      <ion-text color="danger"><p>{{ errorApi() }}</p></ion-text>
+      <ion-button expand="block" fill="outline" (click)="ionViewDidEnter()">Reintentar</ion-button>
+    } @else {
+      <div class="ion-text-center ion-padding"><ion-spinner></ion-spinner></div>
+    }
+  } @else {
+
+    @if (usandoCache()) {
+      <ion-text color="medium">
+        <p class="aviso-cache">📦 Sin conexión: datos del salón cargados de la copia guardada en el celular.</p>
+      </ion-text>
+    }
+
+    <!-- 1. Error de permisos / GPS -->
+    @if (errorUbicacion(); as err) {
+      <app-aviso-ubicacion [error]="err" (reintentar)="iniciarSeguimiento()"></app-aviso-ubicacion>
+    }
+
+    <!-- 2. Estado: dentro / fuera de la geocerca -->
+    @if (coords()) {
+      <ion-card class="estado" [class.dentro]="dentro()" [class.fuera]="!dentro()">
+        <ion-card-content>
+          <div class="estado-fila">
+            <ion-icon [name]="dentro() ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            <div>
+              <h2>{{ dentro() ? 'Estás dentro del salón' : 'Estás fuera del salón' }}</h2>
+              <p>
+                Distancia al centro: <strong>{{ textoDistancia() }}</strong>
+                (radio {{ salon()!.radio_metros }} m)
+              </p>
+              @if (!dentro()) {
+                <p>Acércate <strong>{{ textoFaltante() }}</strong> más para poder registrar.</p>
+              }
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Mini mapa: círculo = área del salón, punto azul = tú -->
+      @if (mapa(); as m) {
+        <div class="mapa">
+          <svg viewBox="-100 -100 200 200" role="img" aria-label="Tu posición respecto al salón">
+            <circle class="area" cx="0" cy="0" [attr.r]="m.radioSalon"></circle>
+            <circle class="centro" cx="0" cy="0" r="3"></circle>
+            <circle class="precision" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="m.radioPrecision"></circle>
+            <circle class="yo" [attr.cx]="m.x" [attr.cy]="m.y" r="5"></circle>
+            <text x="0" y="-92" text-anchor="middle">N</text>
+          </svg>
+          <a [href]="enlaceMapa()" target="_blank" rel="noopener">
+            <ion-icon name="map-outline"></ion-icon> Ver salón en Google Maps
+          </a>
+        </div>
+      }
+
+      <!-- Sensor de ORIENTACIÓN: brújula que apunta al salón -->
+      <app-brujula [rumboSalon]="rumboAlSalon()" [dentro]="dentro()"></app-brujula>
+
+    }
+
+    <!-- 3. Coordenadas en vivo -->
+    @if (!errorUbicacion() || coords()) {
+      <app-tarjeta-coordenadas titulo="Mi ubicación (en vivo)" [coords]="coords()"></app-tarjeta-coordenadas>
+    }
+
+    <!-- 4. REGLAS POR CONTEXTO: variables actuales y regla aplicada -->
+    <app-panel-reglas [contexto]="contexto()" [decision]="decision()"></app-panel-reglas>
+
+    <!-- 5. Botón: su texto, color y acción dependen de la regla aplicada -->
+    @if (!sesion.esProfesor()) {
+      <ion-button expand="block" size="large" [color]="decision().color" (click)="registrar()" [disabled]="!puedeRegistrar()">
+        @if (enviando()) {
+          <ion-spinner name="dots"></ion-spinner>
+        } @else {
+          {{ decision().textoBoton }}
+        }
+      </ion-button>
+    }
+
+    @if (errorApi()) {
+      <ion-text color="danger"><p class="ion-text-center">{{ errorApi() }}</p></ion-text>
+    }
+  }
+</ion-content>

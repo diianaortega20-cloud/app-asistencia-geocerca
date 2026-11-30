@@ -1,0 +1,50 @@
+<ion-content class="ion-padding">
+  <div class="contenedor">
+    <div class="logo">
+      <ion-icon name="location-sharp"></ion-icon>
+    </div>
+    <h1>Asistencia Geocerca</h1>
+    <p class="subtitulo">Registra tu asistencia solo si estás en el salón</p>
+
+    <form (ngSubmit)="entrar()">
+      <ion-list lines="full">
+        <ion-item>
+          <ion-input
+            label="Matrícula"
+            labelPlacement="floating"
+            name="matricula"
+            autocapitalize="characters"
+            [(ngModel)]="matricula"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Contraseña"
+            labelPlacement="floating"
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+          >
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+        </ion-item>
+      </ion-list>
+
+      @if (error()) {
+        <ion-text color="danger"><p class="error">{{ error() }}</p></ion-text>
+      }
+
+      <ion-button type="submit" expand="block" [disabled]="cargando()">
+        @if (cargando()) {
+          <ion-spinner name="dots"></ion-spinner>
+        } @else {
+          Iniciar sesión
+        }
+      </ion-button>
+    </form>
+
+    <ion-button fill="clear" expand="block" routerLink="/registro">
+      ¿No tienes cuenta? Regístrate
+    </ion-button>
+  </div>
+</ion-content>

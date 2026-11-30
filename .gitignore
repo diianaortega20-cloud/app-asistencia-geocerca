@@ -74,3 +74,18 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Android
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/app/build/
+/android/app/src/main/assets/public/
+
+# APK files
+*.apk
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
